@@ -242,6 +242,7 @@ internal suspend fun repeatWhileHeld(
 /** The D-pad's comfortable minimum: the hint and the gaps go first, and it only shrinks past this when nothing else is left. */
 private val DPAD_MIN = 176.dp
 private val DPAD_MAX = 272.dp
+private val POWER_KEY = 48.dp
 
 /** Shorter than this, mute and volume move beside the D-pad, into room it leaves empty, instead of a row under it. */
 private const val SHORT_PHONE_DP = 760
@@ -377,10 +378,18 @@ fun RemoteScreen(
                             LaunchedEffect(cramped, hintFits) { if (cramped) tight = true else if (hintFits) tight = false }
                             // 12 dp clear above and below while there's room; the gap gives way before the pad does,
                             // and the pad never outgrows its box, so it can't overlap the header or the keys.
+                            val padSize = (room - 24.dp).coerceIn(DPAD_MIN, DPAD_MAX).coerceAtMost(room)
                             when (pad) {
                                 RemotePad.TOUCHPAD -> Touchpad(live, actions.press, Modifier.fillMaxSize().padding(vertical = 12.dp))
                                 RemotePad.POINTER -> Pointer(live, actions.hid, actions.mouse, Modifier.fillMaxSize().padding(vertical = 12.dp))
-                                else -> DPad(live, actions.press, (room - 24.dp).coerceIn(DPAD_MIN, DPAD_MAX).coerceAtMost(room))
+                                else -> DPad(live, actions.press, padSize)
+                            }
+                            // Sleep and Power off in the corners above the D-pad, only where they clear it;
+                            // otherwise (and always) they stay in the ⋮ menu.
+                            val clear = maxHeight - padSize >= POWER_KEY * 2 || maxWidth - padSize >= POWER_KEY * 2
+                            if (pad != RemotePad.TOUCHPAD && pad != RemotePad.POINTER && clear) {
+                                PowerKey(RemoteIcons.Bedtime, Copy.REMOTE_SLEEP.resolve(), live, Modifier.align(Alignment.TopStart)) { actions.sleep() }
+                                PowerKey(RemoteIcons.PowerOff, Copy.REMOTE_POWER_OFF.resolve(), live, Modifier.align(Alignment.TopEnd)) { confirmPowerOff = true }
                             }
                         }
                         // Up above down, like the rocker on the side of a real remote.
@@ -679,6 +688,22 @@ private fun KeyboardKey(enabled: Boolean, size: Dp = 64.dp, onClick: () -> Unit)
         modifier = Modifier.size(size),
     ) {
         Box(contentAlignment = Alignment.Center) { Icon(RemoteIcons.Keyboard, stringResource(R.string.remote_type_label)) }
+    }
+}
+
+/** Sleep or Power off beside the D-pad: one tap, no repeat. */
+@Composable
+private fun PowerKey(icon: ImageVector, label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
+    val haptics = LocalKeyHaptics.current
+    Surface(
+        onClick = { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey); onClick() },
+        enabled = enabled,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = modifier.size(POWER_KEY),
+    ) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, label) }
     }
 }
 
