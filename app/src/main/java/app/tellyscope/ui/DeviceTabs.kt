@@ -49,7 +49,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -255,11 +255,12 @@ fun DeviceTabsScreen(
         Scaffold(
             // Lifted by the Remote's rise, so a message isn't hidden behind the button.
             snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = RemoteRise)) },
-            // Install on Apps and upload on Files as Material's extended FAB; the Remote has its own button in the bar.
+            // Install on Apps and upload on Files as a round icon-only FAB: an extended one with a long label
+            // reaches the Remote's raised button in the bar. The label stays as the content description.
             floatingActionButton = {
                 if (!offline) when (tab) {
-                    TvTab.Apps -> ExtendedFloatingActionButton(onClick = actions.pickApp, icon = { Icon(Icons.Default.Add, null) }, text = { Text(stringResource(R.string.tabs_install_app)) })
-                    TvTab.Files -> ExtendedFloatingActionButton(onClick = { actions.pickFile(ui.files.folder) }, icon = { Icon(TileIcons.Upload, null) }, text = { Text(stringResource(R.string.tabs_upload_files)) })
+                    TvTab.Apps -> FloatingActionButton(onClick = actions.pickApp) { Icon(Icons.Default.Add, stringResource(R.string.tabs_install_app)) }
+                    TvTab.Files -> FloatingActionButton(onClick = { actions.pickFile(ui.files.folder) }) { Icon(TileIcons.Upload, stringResource(R.string.tabs_upload_files)) }
                     else -> {}
                 }
             },
