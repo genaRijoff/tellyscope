@@ -869,8 +869,9 @@ private fun AndroidCard(state: UiState, snap: Snapshot?, offline: Boolean, onUpd
             device.fireOs?.let { stringResource(R.string.tabs_fire_os_version, it) }
                 ?: device.android?.let { stringResource(R.string.tabs_android_version, it) } ?: "Android",
             (snap?.softwareMonth ?: device.lastKnown?.softwareMonth)?.let { stringResource(R.string.tabs_updated, Copy.month(it)) },
-            stringResource(R.string.tabs_check_updates), !offline, onUpdates,
+            stringResource(R.string.tabs_check_updates), !offline,
             stacked = true,
+            onClick = onUpdates,
         )
     }
 }
