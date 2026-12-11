@@ -28,20 +28,40 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - run: ./gradlew :adb:test :app:assembleGithubDebug --console=plain
+      # Signed, minified release when the MOD_* secrets are set; a debug build otherwise.
+      - name: Build
+        env:
+          MOD_KEYSTORE_BASE64: ${{ secrets.MOD_KEYSTORE_BASE64 }}
+          MOD_KEY_ALIAS: ${{ secrets.MOD_KEY_ALIAS }}
+          MOD_KEY_PASSWORD: ${{ secrets.MOD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$MOD_KEYSTORE_BASE64" ] && [ -n "$MOD_KEY_ALIAS" ] && [ -n "$MOD_KEY_PASSWORD" ]; then
+            printf '%s' "$MOD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mod.jks"
+            export RELEASE_KEYSTORE="$RUNNER_TEMP/mod.jks" RELEASE_KEY_ALIAS="$MOD_KEY_ALIAS" RELEASE_KEY_PASSWORD="$MOD_KEY_PASSWORD"
+            ./gradlew :adb:test :app:assembleGithubRelease -Ptellyscope.mod --console=plain
+            rm -f "$RUNNER_TEMP/mod.jks"
+            echo "APK_DIR=app/build/outputs/apk/github/release" >> "$GITHUB_ENV"
+            echo "BUILD_KIND=release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::MOD_* secrets not set: building debug (large, debug-signed)"
+            ./gradlew :adb:test :app:assembleGithubDebug -Ptellyscope.mod --console=plain
+            echo "APK_DIR=app/build/outputs/apk/github/debug" >> "$GITHUB_ENV"
+            echo "BUILD_KIND=debug" >> "$GITHUB_ENV"
+          fi
 
       - name: Publish APK as a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          apk=$(ls app/build/outputs/apk/github/debug/*.apk | head -n1)
+          apk=$(ls "$APK_DIR"/*.apk | grep -v unsigned | head -n1)
           tag="mod-${GITHUB_RUN_NUMBER}"
           cp "$apk" "Tellyscope-${tag}.apk"
           gh release create "$tag" "Tellyscope-${tag}.apk" \
             --target "$GITHUB_SHA" --prerelease \
             --title "Tellyscope mod ${GITHUB_RUN_NUMBER} (sleep + power off)" \
-            --notes "Debug build of branch power-off. App ID app.tellyscope.mod, installs next to the original."
+            --notes "${BUILD_KIND} build of branch power-off. App ID app.tellyscope.mod, installs next to the original."
 
       - name: Upload reports on failure
         if: failure()

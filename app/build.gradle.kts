@@ -40,6 +40,11 @@ android {
             applicationIdSuffix = ".alpha"
             versionNameSuffix = "-alpha.$run"
         }
+        // Mod build (fork, power-off branch, -Ptellyscope.mod): its own app ID, so it installs next to the original.
+        if (providers.gradleProperty("tellyscope.mod").isPresent) {
+            applicationIdSuffix = ".mod"
+            versionNameSuffix = "-mod"
+        }
 
         // Where the launcher, app name and streaming lists are downloaded from (DATA_BASE): dev/data/
         // for an alpha, so a data/ change reaches alpha before prod, and main/data/ for a release.
@@ -95,11 +100,6 @@ android {
     }
 
     buildTypes {
-        // Mod build (power-off branch): its own app ID, so it installs next to the store/GitHub release.
-        debug {
-            applicationIdSuffix = ".mod"
-            versionNameSuffix = "-mod"
-        }
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
