@@ -312,6 +312,12 @@ private fun TvChips(state: UiState, actions: DeviceActions) {
             label = { Text(stringResource(R.string.shell_open)) },
             leadingIcon = { Icon(TerminalIcon, contentDescription = null, Modifier.size(18.dp)) },
         )
+        // Advanced monitoring in one tap; it works offline too, on the last stats this phone saw.
+        AssistChip(
+            onClick = actions.advanced,
+            label = { Text(stringResource(R.string.header_monitor_label)) },
+            leadingIcon = { Icon(TileIcons.Monitor, contentDescription = null, Modifier.size(18.dp)) },
+        )
     }
 }
 

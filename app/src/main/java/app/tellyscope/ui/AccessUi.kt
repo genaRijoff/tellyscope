@@ -229,8 +229,8 @@ fun AccessWarning(access: TvAccess, actions: AccessActions, onWho: () -> Unit, s
 fun ConnectedDevicesCard(peripherals: List<Peripheral>, startOpen: Boolean = false) {
     val c = MaterialTheme.colorScheme
     var open by rememberSaveable { mutableStateOf(startOpen) }
-    // Folded: the title alone, with its arrow; a tap on the title folds or unfolds the card.
-    var folded by rememberSaveable { mutableStateOf(false) }
+    // Folded by default: the title alone, with its arrow; a tap on the title unfolds or folds the card.
+    var folded by rememberSaveable { mutableStateOf(true) }
     AppCard(Modifier.fillMaxWidth().animateContentSize().testTag("connectedDevices")) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (folded) 16.dp else 8.dp)) {
             Row(

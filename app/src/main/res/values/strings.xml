@@ -1377,6 +1377,7 @@
     <!-- TvHeader.kt: the last TV chip. A screen reader reads the icon then the label: "Add a" + "Device". -->
     <string name="header_add_device_icon">Add a</string>
     <string name="header_add_device_label">Device</string>
+    <string name="header_monitor_label">Monitor</string>
 
     <!-- screens_b -->
 

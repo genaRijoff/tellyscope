@@ -127,6 +127,10 @@ import app.tellyscope.data.resolve
 import kotlinx.coroutines.launch
 import kotlin.math.atan2
 import kotlin.math.sqrt
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.animateContentSize
 
 /** The TV page's destinations, one job each, in the bottom bar. */
 enum class TvTab(@StringRes val label: Int) { Overview(R.string.tabs_overview), Apps(R.string.tabs_apps), Files(R.string.tabs_files), Tweaks(R.string.tabs_tweaks) }
@@ -801,10 +805,13 @@ private fun RemoteButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifi
 @Composable
 private fun SuggestedCard(lists: Suggestions?, d: DebloatState, offline: Boolean, onChanges: () -> Unit, onRetry: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    AppCard {
-        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
+    // Folded by default: the first line alone, cut to one line, with its arrow; a tap on it unfolds or folds the card.
+    // The red line about apps that came back on shows either way.
+    var folded by rememberSaveable { mutableStateOf(true) }
+    AppCard(Modifier.animateContentSize()) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = if (folded) 8.dp else 12.dp)) {
             // As tall as a row with a button, so the card keeps its height when the button comes.
-            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.heightIn(min = 48.dp).clickable { folded = !folded }, verticalAlignment = Alignment.CenterVertically) {
                 if (lists == null && !offline) {
                     LoadingIndicator(Modifier.size(24.dp))
                     Spacer(Modifier.width(12.dp))
@@ -822,14 +829,20 @@ private fun SuggestedCard(lists: Suggestions?, d: DebloatState, offline: Boolean
                     },
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyLarge,
+                    maxLines = if (folded) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                when (lists) {
+                if (!folded) when (lists) {
                     null -> Unit
                     is Suggestions.Unavailable -> TryAgainButton(stringResource(R.string.tabs_try_again), onRetry, enabled = !offline)
                     else -> TextButton(onClick = onChanges) { Text(stringResource(R.string.tabs_see_changes)) }
                 }
+                Icon(
+                    if (folded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp, contentDescription = null,
+                    Modifier.padding(horizontal = 8.dp), tint = c.onSurfaceVariant,
+                )
             }
-            if (lists is Suggestions.Ready && d.hidden > 0) {
+            if (!folded && lists is Suggestions.Ready && d.hidden > 0) {
                 Text(pluralStringResource(R.plurals.tabs_not_suggested, d.hidden, d.hidden), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             if (d.back > 0) {
@@ -852,8 +865,8 @@ private fun SuggestedCard(lists: Suggestions?, d: DebloatState, offline: Boolean
                 lists is Suggestions.Ready && !d.todo -> stringResource(R.string.tabs_note_gate)
                 else -> null
             }
-            note?.let { Text(it, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
-            if (lists is Suggestions.Ready) {
+            if (!folded) note?.let { Text(it, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+            if (!folded && lists is Suggestions.Ready) {
                 Text(stringResource(R.string.tabs_lists_credit), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
         }
@@ -912,6 +925,8 @@ private fun StatusRow(icon: ImageVector, title: String, sub: String?, button: St
 
 internal object TileIcons {
     // Absolute commands only: Compose's path parser misplaces a relative move after a close.
+    // Material's show_chart: a rising line, for Advanced monitoring.
+    val Monitor = icon("Monitor", "M3.5 18.49L9.5 12.48L13.5 16.48L22 6.92L20.59 5.51L13.5 13.48L9.5 9.48L2 16.99Z")
     val Upload = icon("Upload", "M9 16H15V10H19L12 3L5 10H9ZM5 18H19V20H5Z")
     // Material's settings_remote: a remote with a ring button and two signal arcs.
     val Remote = icon(

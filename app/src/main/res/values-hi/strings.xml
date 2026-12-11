@@ -1121,6 +1121,7 @@
     <string name="kind_stick">स्ट्रीमिंग डिवाइस</string>
     <string name="header_add_device_icon">जोड़ें</string>
     <string name="header_add_device_label">डिवाइस</string>
+    <string name="header_monitor_label">Monitor</string>
     <string name="remote_mute">म्यूट या अनम्यूट करें</string>
     <string name="remote_volume_up">आवाज़ बढ़ाएं</string>
     <string name="remote_volume_down">आवाज़ कम करें</string>

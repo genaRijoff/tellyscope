@@ -1178,6 +1178,7 @@
     <string name="kind_stick">Dispositivo de streaming</string>
     <string name="header_add_device_icon">Añadir un</string>
     <string name="header_add_device_label">Dispositivo</string>
+    <string name="header_monitor_label">Monitor</string>
     <string name="remote_mute">Silenciar o activar sonido</string>
     <string name="remote_volume_up">Subir volumen</string>
     <string name="remote_volume_down">Bajar volumen</string>
