@@ -56,6 +56,8 @@ import app.tellyscope.data.ScanHit
 import app.tellyscope.ui.theme.SmallNumber
 import app.tellyscope.data.UiText
 import app.tellyscope.data.resolve
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.foundation.layout.Box
 
 /**
  * "Add your TV": pick the brand, follow its steps one at a time, then pick the TV the scan found.
@@ -147,13 +149,18 @@ fun ScanScreen(
                     open = hit.ip
                 })
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // One under the other, each on its own line, so neither wraps beside the other.
+            Column {
                 TextButton(onClick = { adding = true }) {
                     Icon(Icons.Default.Add, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.scan_add_by_ip))
                 }
-                TextButton(onClick = { help = true }) { Text(stringResource(R.string.scan_cant_find)) }
+                TextButton(onClick = { help = true }) {
+                    Icon(Icons.Outlined.Info, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.scan_cant_find))
+                }
             }
         }
     }
@@ -180,21 +187,27 @@ private fun FoundTvs(scan: ScanUi, now: Long, onRescan: () -> Unit, onPick: (Sca
         scan.hits.forEach { hit ->
             val row = scan.rows[hit.ip] ?: RowState.Found
             AppCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(DeviceIcons.Tv, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(hit.hostname ?: hit.maker ?: stringResource(R.string.scan_android_device), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            listOfNotNull(hit.maker, hit.ip).joinToString(" · "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                // The name and address keep the full width; the button goes under them, lined up with the text.
+                Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(DeviceIcons.Tv, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(hit.hostname ?: hit.maker ?: stringResource(R.string.scan_android_device), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                listOfNotNull(hit.maker, hit.ip).joinToString(" · "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                    when (row) {
-                        RowState.NotAllowed, is RowState.Unreachable -> TryAgainButton(stringResource(R.string.scan_try_again), onClick = { onPick(hit) })
-                        else -> FilledTonalButton(onClick = { onPick(hit) }) {
-                            Text(stringResource(if (row == RowState.Found) R.string.scan_connect else R.string.scan_continue))
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.padding(start = 40.dp)) {
+                        when (row) {
+                            RowState.NotAllowed, is RowState.Unreachable -> TryAgainButton(stringResource(R.string.scan_try_again), onClick = { onPick(hit) })
+                            else -> FilledTonalButton(onClick = { onPick(hit) }) {
+                                Text(stringResource(if (row == RowState.Found) R.string.scan_connect else R.string.scan_continue))
+                            }
                         }
                     }
                 }
