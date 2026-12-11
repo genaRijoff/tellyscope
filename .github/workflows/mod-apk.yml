@@ -28,6 +28,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Diagnose plugin repositories
+        continue-on-error: true
+        run: |
+          p=org/jetbrains/kotlin/jvm/org.jetbrains.kotlin.jvm.gradle.plugin/2.4.21/org.jetbrains.kotlin.jvm.gradle.plugin-2.4.21.pom
+          for base in https://plugins.gradle.org/m2 https://repo.maven.apache.org/maven2 https://dl.google.com/dl/android/maven2; do
+            printf '%s -> ' "$base"; curl -s -o /dev/null -w '%{http_code}\n' --max-time 20 "$base/$p" || echo fail
+          done
+          ls ~/.m2 2>/dev/null && cat ~/.m2/settings.xml 2>/dev/null | head -40 || echo "no ~/.m2"
+
       # Signed, minified release when the MOD_* secrets are set; a debug build otherwise.
       - name: Build
         env:
@@ -39,7 +48,7 @@ jobs:
           if [ -n "$MOD_KEYSTORE_BASE64" ] && [ -n "$MOD_KEY_ALIAS" ] && [ -n "$MOD_KEY_PASSWORD" ]; then
             printf '%s' "$MOD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mod.jks"
             export RELEASE_KEYSTORE="$RUNNER_TEMP/mod.jks" RELEASE_KEY_ALIAS="$MOD_KEY_ALIAS" RELEASE_KEY_PASSWORD="$MOD_KEY_PASSWORD"
-            ./gradlew :adb:test :app:assembleGithubRelease -Ptellyscope.mod --console=plain
+            ./gradlew :adb:test :app:assembleGithubRelease -Ptellyscope.mod --console=plain --stacktrace
             rm -f "$RUNNER_TEMP/mod.jks"
             echo "APK_DIR=app/build/outputs/apk/github/release" >> "$GITHUB_ENV"
             echo "BUILD_KIND=release" >> "$GITHUB_ENV"
