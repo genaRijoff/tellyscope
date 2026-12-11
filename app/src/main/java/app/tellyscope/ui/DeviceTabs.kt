@@ -199,6 +199,8 @@ fun DeviceTabsScreen(
     // The hero tops every tab and collapses into the bar as the tab scrolls.
     var heroHeight by remember { mutableIntStateOf(0) }
     val collapse by remember { derivedStateOf { collapsedFraction(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, heroHeight) } }
+    // The ⋮ sheet: from the bar's ⋮, or More under the TV's name on Overview.
+    var menuOpen by remember { mutableStateOf(false) }
     val morph = remember { HeroMorph() }
     // A tab shorter than the screen gets blank space at its end, so its hero can still fold fully into the bar.
     // Measured only while the hero and the space are both in view, and kept while scrolled; a different list
@@ -278,7 +280,8 @@ fun DeviceTabsScreen(
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceContainer, collapse),
                         ),
-                        actions = { AppMenu(state, actions) },
+                        // On Overview, More under the name stands in for ⋮ until the name has scrolled up into the bar.
+                        actions = { AppMenu(state, actions, menuOpen, { menuOpen = it }, showButton = tab != TvTab.Overview || collapse > 0.5f) },
                     )
                 }
             },
@@ -340,7 +343,7 @@ fun DeviceTabsScreen(
             ) {
                 val snap = ui.snapshot
                 val live = snap?.takeIf { !offline }
-                if (!searching) item(key = "hero") { Box(Modifier.padding(top = 4.dp)) { TvHero(state, live, actions, chips = tab == TvTab.Overview, collapse = { collapse }, morph = morph, onHeight = { heroHeight = it }) } }
+                if (!searching) item(key = "hero") { Box(Modifier.padding(top = 4.dp)) { TvHero(state, live, actions, chips = tab == TvTab.Overview, collapse = { collapse }, morph = morph, onHeight = { heroHeight = it }, onMore = { menuOpen = true }) } }
                 when (tab) {
                     TvTab.Overview -> {
                         val restart = state.restarting[device.id]
@@ -514,8 +517,7 @@ private fun Muted(text: String) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppMenu(state: UiState, actions: DeviceActions) {
-    var open by remember { mutableStateOf(false) }
+private fun AppMenu(state: UiState, actions: DeviceActions, open: Boolean, onOpen: (Boolean) -> Unit, showButton: Boolean = true) {
     var about by remember { mutableStateOf(false) }
     var forgetting by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
@@ -534,7 +536,7 @@ private fun AppMenu(state: UiState, actions: DeviceActions) {
     val context = LocalContext.current
     val others = state.device.access?.others.orEmpty().size
     val fresh = state.historyNew
-    IconButton(onClick = { open = true }) {
+    if (showButton) IconButton(onClick = { onOpen(true) }) {
         // The access warning shows on ⋮ too, so it's there from every tab; it outranks a new change.
         BadgedBox(badge = { MenuDot(others > 0, fresh) }) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.tabs_more_options)) }
     }
@@ -542,8 +544,8 @@ private fun AppMenu(state: UiState, actions: DeviceActions) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     // The sheet slides away before what was picked opens.
-    val pick = { then: () -> Unit -> scope.launch { sheet.hide() }.invokeOnCompletion { open = false; then() } }
-    ModalBottomSheet(onDismissRequest = { open = false }, sheetState = sheet) {
+    val pick = { then: () -> Unit -> scope.launch { sheet.hide() }.invokeOnCompletion { onOpen(false); then() } }
+    ModalBottomSheet(onDismissRequest = { onOpen(false) }, sheetState = sheet) {
         // Taller than a short screen, so it scrolls: else the sheet only drags and Forget stays cut off.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             Row(Modifier.padding(start = 4.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -587,7 +589,7 @@ private fun AppMenu(state: UiState, actions: DeviceActions) {
 
 /** ⋮'s dot: red for [warning], else the primary colour for something [fresh]; nothing otherwise. */
 @Composable
-private fun MenuDot(warning: Boolean, fresh: Boolean) {
+internal fun MenuDot(warning: Boolean, fresh: Boolean) {
     if (warning) Badge() else if (fresh) Badge(containerColor = MaterialTheme.colorScheme.primary)
 }
 
@@ -927,6 +929,8 @@ internal object TileIcons {
     // Absolute commands only: Compose's path parser misplaces a relative move after a close.
     // Material's show_chart: a rising line, for Advanced monitoring.
     val Monitor = icon("Monitor", "M3.5 18.49L9.5 12.48L13.5 16.48L22 6.92L20.59 5.51L13.5 13.48L9.5 9.48L2 16.99Z")
+    // Material's more_horiz: three dots in a row, for More under the TV's name.
+    val More = icon("More", "M6 10A2 2 0 1 0 6 14A2 2 0 1 0 6 10Z M12 10A2 2 0 1 0 12 14A2 2 0 1 0 12 10Z M18 10A2 2 0 1 0 18 14A2 2 0 1 0 18 10Z")
     val Upload = icon("Upload", "M9 16H15V10H19L12 3L5 10H9ZM5 18H19V20H5Z")
     // Material's settings_remote: a remote with a ring button and two signal arcs.
     val Remote = icon(

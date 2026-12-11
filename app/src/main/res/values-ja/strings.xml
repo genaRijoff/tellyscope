@@ -1059,7 +1059,9 @@
     <string name="kind_stick">ストリーミング デバイス</string>
     <string name="header_add_device_icon">追加</string>
     <string name="header_add_device_label">デバイス</string>
-    <string name="header_monitor_label">Monitor</string>
+    <string name="hero_add">Add</string>
+    <string name="hero_info">Info</string>
+    <string name="hero_more">More</string>
     <string name="remote_mute">ミュート / ミュート解除</string>
     <string name="remote_volume_up">音量を上げる</string>
     <string name="remote_volume_down">音量を下げる</string>

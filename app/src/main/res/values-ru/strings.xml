@@ -1245,7 +1245,9 @@
     <string name="kind_stick">Медиаплеер</string>
     <string name="header_add_device_icon">Добавить</string>
     <string name="header_add_device_label">Устройство</string>
-    <string name="header_monitor_label">Мониторинг</string>
+    <string name="hero_add">Добавить</string>
+    <string name="hero_info">Инфо</string>
+    <string name="hero_more">Ещё</string>
     <string name="remote_mute">Включить или выключить звук</string>
     <string name="remote_volume_up">Громче</string>
     <string name="remote_volume_down">Тише</string>

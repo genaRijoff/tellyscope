@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -80,6 +79,8 @@ import app.tellyscope.data.resolve
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BadgedBox
 
 /*
  * The TV's header, shared by the tabs that lead with the TV: the big hero, which collapses as the
@@ -150,7 +151,7 @@ internal fun Cookie(device: Device, size: Dp) {
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun TvHero(state: UiState, live: Snapshot?, actions: DeviceActions, chips: Boolean = true, collapse: () -> Float = { 0f }, morph: HeroMorph = remember { HeroMorph() }, onHeight: (Int) -> Unit = {}) {
+fun TvHero(state: UiState, live: Snapshot?, actions: DeviceActions, chips: Boolean = true, collapse: () -> Float = { 0f }, morph: HeroMorph = remember { HeroMorph() }, onHeight: (Int) -> Unit = {}, onMore: () -> Unit = {}) {
     val device = state.selected ?: return
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -190,7 +191,7 @@ fun TvHero(state: UiState, live: Snapshot?, actions: DeviceActions, chips: Boole
                 }
             }
         }
-        if (chips) TvChips(state, actions)
+        if (chips) TvChips(state, actions, onMore)
     }
 }
 
@@ -280,7 +281,7 @@ private fun LoggedOutBadge() {
 
 /** One chip per TV to switch, offline ones dimmed (logged-out ones badged instead), then "+ Device" as the last chip. */
 @Composable
-private fun TvChips(state: UiState, actions: DeviceActions) {
+private fun TvChips(state: UiState, actions: DeviceActions, onMore: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state.devices.size > 1) FlowRow(
             Modifier.fillMaxWidth(),
@@ -305,30 +306,32 @@ private fun TvChips(state: UiState, actions: DeviceActions) {
                 )
             }
         }
-        // + Device, Shell and Monitor always share one row in equal widths; a label that doesn't fit shrinks.
+        // Add, Info, Shell and More: one row of equal buttons, icon over a word in the status pill's type.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HeaderChip(stringResource(R.string.header_add_device_label), Icons.Default.Add, stringResource(R.string.header_add_device_icon), actions.addDevice, Modifier.weight(1f))
+            HeroAction(stringResource(R.string.hero_add), Icons.Default.Add, actions.addDevice, Modifier.weight(1f))
+            // Advanced monitoring; it works offline too, on the last stats this phone saw.
+            HeroAction(stringResource(R.string.hero_info), TileIcons.Monitor, actions.advanced, Modifier.weight(1f))
             // Straight into the selected TV's Shell, without going through Advanced.
-            HeaderChip(stringResource(R.string.shell_open), TerminalIcon, null, actions.shell, Modifier.weight(1f), enabled = state.selected?.state == DeviceState.Online)
-            // Advanced monitoring in one tap; it works offline too, on the last stats this phone saw.
-            HeaderChip(stringResource(R.string.header_monitor_label), TileIcons.Monitor, null, actions.advanced, Modifier.weight(1f))
+            HeroAction(stringResource(R.string.shell_open), TerminalIcon, actions.shell, Modifier.weight(1f), enabled = state.selected?.state == DeviceState.Online)
+            // The ⋮ sheet, with ⋮'s dot for an access warning or a new change.
+            val others = state.device.access?.others.orEmpty().size
+            HeroAction(stringResource(R.string.hero_more), TileIcons.More, onMore, Modifier.weight(1f)) { MenuDot(others > 0, state.historyNew) }
         }
     }
 }
 
-/** One of the header's action chips: a single-line label that shrinks rather than wraps or cuts. */
+/** One button under the TV's name: an icon over one word, in the status pill's type; a word that doesn't fit shrinks. */
 @Composable
-private fun HeaderChip(label: String, icon: ImageVector, iconLabel: String?, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
-    AssistChip(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier,
-        label = {
-            val size = LocalTextStyle.current.fontSize
-            Text(label, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = size))
-        },
-        leadingIcon = { Icon(icon, contentDescription = iconLabel, Modifier.size(18.dp)) },
-    )
+private fun HeroAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true, badge: @Composable () -> Unit = {}) {
+    val c = MaterialTheme.colorScheme
+    val tint = if (enabled) c.primary else c.onSurface.copy(alpha = 0.38f)
+    Surface(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp), color = c.surfaceContainerHigh, modifier = modifier) {
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            BadgedBox(badge = { badge() }) { Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = tint) }
+            val style = MaterialTheme.typography.labelLarge
+            Text(label, color = tint, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize))
+        }
+    }
 }
 
 /**

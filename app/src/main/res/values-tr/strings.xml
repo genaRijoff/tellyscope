@@ -1127,7 +1127,9 @@
     <string name="kind_stick">Yayın cihazı</string>
     <string name="header_add_device_icon">Yeni</string>
     <string name="header_add_device_label">Cihaz</string>
-    <string name="header_monitor_label">Monitor</string>
+    <string name="hero_add">Add</string>
+    <string name="hero_info">Info</string>
+    <string name="hero_more">More</string>
     <string name="remote_mute">Sesi kapat veya aç</string>
     <string name="remote_volume_up">Sesi artır</string>
     <string name="remote_volume_down">Sesi azalt</string>
