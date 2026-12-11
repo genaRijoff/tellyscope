@@ -484,6 +484,8 @@ fun TellyscopeApp(vm: TellyscopeViewModel) {
                     press = vm::press,
                     type = vm::type,
                     reboot = vm::reboot,
+                    sleep = vm::sleep,
+                    powerOff = vm::powerOff,
                     back = { remote = false },
                     retryRestart = vm::retryRestart,
                     stopWaiting = vm::stopWaiting,

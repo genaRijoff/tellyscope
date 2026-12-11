@@ -95,6 +95,11 @@ android {
     }
 
     buildTypes {
+        // Mod build (power-off branch): its own app ID, so it installs next to the store/GitHub release.
+        debug {
+            applicationIdSuffix = ".mod"
+            versionNameSuffix = "-mod"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true

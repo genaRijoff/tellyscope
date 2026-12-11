@@ -181,6 +181,8 @@ data class RemoteActions(
     /** Returns why the text can't be typed, or null once it's sent. */
     val type: (String) -> UiText? = { null },
     val reboot: () -> Unit = {},
+    val sleep: () -> Unit = {},
+    val powerOff: () -> Unit = {},
     val back: () -> Unit = {},
     /** A restart running late: try the TV again and wait another minute. */
     val retryRestart: () -> Unit = {},
@@ -269,6 +271,8 @@ fun RemoteScreen(
     val volumeAlpha = if (volumeFixed) Modifier.alpha(0.38f) else Modifier
     var confirmReboot by rememberSaveable { mutableStateOf(false) }
     if (confirmReboot) RebootDialog(onRestart = { confirmReboot = false; actions.reboot() }, onDismiss = { confirmReboot = false })
+    var confirmPowerOff by rememberSaveable { mutableStateOf(false) }
+    if (confirmPowerOff) PowerOffDialog(onPowerOff = { confirmPowerOff = false; actions.powerOff() }, onDismiss = { confirmPowerOff = false })
     // Hide keeps a restart in the header; the dialog comes back when the wait moves on, or on a tap there.
     val stage = restart?.let { "${it.since}/${it.waitFrom}/${it.phase(state.clock())}" }
     var hidden by rememberSaveable { mutableStateOf<String?>(null) }
@@ -353,7 +357,7 @@ fun RemoteScreen(
                     // The mode button, left out while TalkBack keeps the D-pad. Its tip comes first, then Screen off's.
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (!talkBack) ModeButton(pad, pointer = uhid != false, onPick = actions.pad, tip = state.modeTip, onTipSeen = actions.modeTipSeen)
-                        HeaderMenu(screenControl, screenOff, live, showTip = state.screenOffTip && (talkBack || !state.modeTip), actions, onRestart = { confirmReboot = true }, onButtons = { editing = true })
+                        HeaderMenu(screenControl, screenOff, live, showTip = state.screenOffTip && (talkBack || !state.modeTip), actions, onRestart = { confirmReboot = true }, onPowerOff = { confirmPowerOff = true }, onButtons = { editing = true })
                     }
                 }
                 CompositionLocalProvider(LocalKeyHaptics provides state.keyHaptics) { Column(
@@ -878,6 +882,17 @@ fun RebootDialog(onRestart: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
+@Composable
+fun PowerOffDialog(onPowerOff: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(Copy.POWER_OFF_TITLE.resolve()) },
+        text = { Text(Copy.POWER_OFF_TEXT.resolve()) },
+        confirmButton = { Button(onClick = onPowerOff) { Text(Copy.REMOTE_POWER_OFF.resolve()) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.remote_cancel)) } },
+    )
+}
+
 /** Shown instead of the offline card while a TV restarts: it's expected, not an error. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -941,7 +956,7 @@ private fun RestartDialog(restart: Restart, now: Long, tvName: String, onHide: (
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HeaderMenu(screenControl: Boolean, off: Boolean, live: Boolean, showTip: Boolean, actions: RemoteActions, onRestart: () -> Unit, onButtons: () -> Unit) {
+private fun HeaderMenu(screenControl: Boolean, off: Boolean, live: Boolean, showTip: Boolean, actions: RemoteActions, onRestart: () -> Unit, onPowerOff: () -> Unit, onButtons: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val tip = rememberTooltipState(isPersistent = true)
     LaunchedEffect(showTip, screenControl) {
@@ -987,6 +1002,18 @@ private fun HeaderMenu(screenControl: Boolean, off: Boolean, live: Boolean, show
                 leadingIcon = { Icon(RemoteIcons.RestartAlt, null) },
                 enabled = live,
                 onClick = { open = false; onRestart() },
+            )
+            DropdownMenuItem(
+                text = { Text(Copy.REMOTE_SLEEP.resolve()) },
+                leadingIcon = { Icon(RemoteIcons.Bedtime, null) },
+                enabled = live,
+                onClick = { open = false; actions.sleep() },
+            )
+            DropdownMenuItem(
+                text = { Text(Copy.REMOTE_POWER_OFF.resolve()) },
+                leadingIcon = { Icon(RemoteIcons.PowerOff, null) },
+                enabled = live,
+                onClick = { open = false; onPowerOff() },
             )
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
             DropdownMenuItem(
@@ -1292,6 +1319,16 @@ private fun ServiceRow(
 
 internal object RemoteIcons {
     // Absolute commands only: Compose's path parser misplaces a relative move after a close.
+    val PowerOff = icon(
+        "PowerOff",
+        "M13 3L11 3L11 13L13 13L13 3Z" +
+            "M17.83 5.17L16.41 6.59C17.99 7.86 19 9.81 19 12C19 15.87 15.87 19 12 19C8.13 19 5 15.87 5 12C5 9.81 6.01 7.86 7.58 6.58" +
+            "L6.17 5.17C4.23 6.82 3 9.26 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 9.26 19.77 6.82 17.83 5.17Z",
+    )
+    val Bedtime = icon(
+        "Bedtime",
+        "M12.34 2.02C6.59 1.82 2 6.42 2 12C2 17.52 6.48 22 12 22C15.71 22 18.93 19.98 20.66 16.98C13.15 16.73 8.57 8.55 12.34 2.02Z",
+    )
     val TvOff = icon(
         "TvOff",
         "M1 3.54L2.53 5.07C1.65 5.28 1 6.06 1 7L1 19C1 20.1 1.9 21 3 21L18.46 21L20.46 23L21.72 21.73L2.27 2.27L1 3.54Z" +

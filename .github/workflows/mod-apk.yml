@@ -1,0 +1,52 @@
+name: Mod APK
+
+on:
+  push:
+    branches: [power-off]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mod-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build mod APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      # JDK 25: Kadb ships Java 25 bytecode, so :adb tests need a 25 runtime.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: ./gradlew :adb:test :app:assembleGithubDebug --console=plain
+
+      - name: Publish APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=$(ls app/build/outputs/apk/github/debug/*.apk | head -n1)
+          tag="mod-${GITHUB_RUN_NUMBER}"
+          cp "$apk" "Tellyscope-${tag}.apk"
+          gh release create "$tag" "Tellyscope-${tag}.apk" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Tellyscope mod ${GITHUB_RUN_NUMBER} (sleep + power off)" \
+            --notes "Debug build of branch power-off. App ID app.tellyscope.mod, installs next to the original."
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            **/build/reports/
