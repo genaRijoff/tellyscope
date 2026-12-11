@@ -384,6 +384,10 @@
     <string name="copy_screenshot_title">截图</string>
     <string name="copy_screenshot_text">将电视当前画面保存到你的手机。受保护的视频（例如大多数流媒体应用）会显示为黑屏。</string>
     <string name="copy_screenshot_button">截图</string>
+    <string name="tweaks_cache_short">Cache</string>
+    <string name="tweaks_dns_title_short">Ad blocking</string>
+    <string name="tweaks_dns_off_short">Through private DNS</string>
+    <string name="tweaks_animations_off_short">Menus respond faster</string>
     <string name="copy_screenshot_saved">截图已保存到你的手机</string>
     <string name="copy_screenshot_failed">无法截图。请检查电视是否仍连接。</string>
     <string name="copy_request_title">另一台设备想要控制此电视</string>

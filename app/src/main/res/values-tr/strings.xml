@@ -395,6 +395,10 @@
     <string name="copy_screenshot_title">Ekran görüntüsü</string>
     <string name="copy_screenshot_text">TV\'nin gösterdiğini telefonunuza kaydeder. Çoğu yayın uygulamasındaki gibi korumalı videolar siyah görünür.</string>
     <string name="copy_screenshot_button">Ekran görüntüsü al</string>
+    <string name="tweaks_cache_short">Cache</string>
+    <string name="tweaks_dns_title_short">Ad blocking</string>
+    <string name="tweaks_dns_off_short">Through private DNS</string>
+    <string name="tweaks_animations_off_short">Menus respond faster</string>
     <string name="copy_screenshot_saved">Ekran görüntüsü telefonunuza kaydedildi</string>
     <string name="copy_screenshot_failed">Ekran görüntüsü alınamadı. TV\'nin hâlâ bağlı olduğunu kontrol edin.</string>
     <string name="copy_request_title">Başka bir cihaz bu TV\'yi kontrol etmek istiyor</string>

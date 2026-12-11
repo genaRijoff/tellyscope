@@ -395,6 +395,10 @@
     <string name="copy_screenshot_title">स्क्रीनशॉट</string>
     <string name="copy_screenshot_text">TV पर जो दिख रहा है, उसे आपके फ़ोन में सेव करता है। सुरक्षित वीडियो, जैसे ज़्यादातर स्ट्रीमिंग ऐप, काले दिखते हैं।</string>
     <string name="copy_screenshot_button">स्क्रीनशॉट लें</string>
+    <string name="tweaks_cache_short">Cache</string>
+    <string name="tweaks_dns_title_short">Ad blocking</string>
+    <string name="tweaks_dns_off_short">Through private DNS</string>
+    <string name="tweaks_animations_off_short">Menus respond faster</string>
     <string name="copy_screenshot_saved">स्क्रीनशॉट आपके फ़ोन में सेव हो गया</string>
     <string name="copy_screenshot_failed">स्क्रीनशॉट नहीं लिया जा सका। देखें कि TV अब भी कनेक्ट है।</string>
     <string name="copy_request_title">कोई दूसरा डिवाइस इस TV को कंट्रोल करना चाहता है</string>

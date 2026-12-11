@@ -417,6 +417,10 @@
     <string name="copy_screenshot_title">Скриншот</string>
     <string name="copy_screenshot_text">Сохраняет изображение с экрана телевизора на телефон. Защищенное видео, как в большинстве стриминговых приложений, будет черным.</string>
     <string name="copy_screenshot_button">Сделать скриншот</string>
+    <string name="tweaks_cache_short">Кеш</string>
+    <string name="tweaks_dns_title_short">Блокировка рекламы</string>
+    <string name="tweaks_dns_off_short">Через частный DNS</string>
+    <string name="tweaks_animations_off_short">Меню реагируют быстрее</string>
     <string name="copy_screenshot_saved">Скриншот сохранен на телефоне</string>
     <string name="copy_screenshot_failed">Не удалось сделать скриншот. Убедитесь, что телевизор подключен.</string>
     <string name="copy_request_title">Другое устройство хочет управлять этим телевизором</string>

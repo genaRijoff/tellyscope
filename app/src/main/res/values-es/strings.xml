@@ -406,6 +406,10 @@
     <string name="copy_screenshot_title">Captura de pantalla</string>
     <string name="copy_screenshot_text">Guarda en tu teléfono lo que muestra la TV. El video protegido, como el de la mayoría de las apps de streaming, aparece en negro.</string>
     <string name="copy_screenshot_button">Hacer captura</string>
+    <string name="tweaks_cache_short">Cache</string>
+    <string name="tweaks_dns_title_short">Ad blocking</string>
+    <string name="tweaks_dns_off_short">Through private DNS</string>
+    <string name="tweaks_animations_off_short">Menus respond faster</string>
     <string name="copy_screenshot_saved">Captura guardada en tu teléfono</string>
     <string name="copy_screenshot_failed">No se pudo hacer la captura. Comprueba que la TV siga conectada.</string>
     <string name="copy_request_title">Otro dispositivo quiere controlar esta TV</string>

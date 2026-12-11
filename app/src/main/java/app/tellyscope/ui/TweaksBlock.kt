@@ -36,6 +36,12 @@ import app.tellyscope.adb.Tweaks
 import app.tellyscope.data.TvSettings
 import app.tellyscope.data.TvTweaks
 import app.tellyscope.data.resolve
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
 
 /**
  * Whole-TV settings and housekeeping. The two switches land in History with Undo; clearing
@@ -49,9 +55,10 @@ fun TweaksBlock(ui: DeviceUi, actions: DeviceActions) {
     val dnsOn = tweaks?.dnsHost != null
     if (ui.busy in TWEAK_BUSY) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
     val dnsOk = tweaks?.dnsSupported != false
+    // Short lines: the host while it's on; what it is while it's off. Turning it on explains it in full.
     SwitchRow(
-        Copy.DNS_TITLE.resolve(),
-        if (dnsOk) Copy.dnsState(tweaks?.dnsHost).resolve() else Copy.DNS_TOO_OLD.resolve(),
+        stringResource(R.string.tweaks_dns_title_short),
+        if (!dnsOk) Copy.DNS_TOO_OLD.resolve() else tweaks?.dnsHost ?: stringResource(R.string.tweaks_dns_off_short),
         dnsOn,
         enabled = tweaks != null && dnsOk && ui.busy == null,
     ) { on ->
@@ -59,19 +66,11 @@ fun TweaksBlock(ui: DeviceUi, actions: DeviceActions) {
     }
     val fast = tweaks?.animationScale == TvSettings.FAST
     if (fastAnimationsShown(tweaks)) {
-        SwitchRow(Copy.ANIMATIONS_TITLE.resolve(), Copy.animationsState(tweaks?.animationScale).resolve(), fast, enabled = tweaks != null && ui.busy == null) {
+        val animLine = if (fast) Copy.animationsState(tweaks?.animationScale).resolve() else stringResource(R.string.tweaks_animations_off_short)
+        SwitchRow(Copy.ANIMATIONS_TITLE.resolve(), animLine, fast, enabled = tweaks != null && ui.busy == null) {
             actions.setFastAnimations(it)
         }
     }
-    val cachesOk = tweaks?.cachesSupported != false
-    ButtonRow(
-        Copy.CACHES_TITLE.resolve(),
-        if (cachesOk) Copy.CACHES_TEXT.resolve() else Copy.CACHES_TOO_OLD.resolve(),
-        Copy.CACHES_BUTTON.resolve(),
-        enabled = cachesOk && ui.busy == null,
-        actions.clearCaches,
-    )
-    ButtonRow(Copy.SCREENSHOT_TITLE.resolve(), Copy.SCREENSHOT_TEXT.resolve(), Copy.SCREENSHOT_BUTTON.resolve(), enabled = ui.busy == null, actions.screenshot)
     if (askDns) DnsDialog(onDismiss = { askDns = false }) { host -> askDns = false; actions.setDns(host) }
 }
 
@@ -94,13 +93,36 @@ private fun SwitchRow(title: String, state: String, checked: Boolean, enabled: B
     }
 }
 
+/**
+ * Screenshot and Cache as two buttons over the Tweaks card, like the actions under the TV's name.
+ * Clearing caches asks first, with what it keeps; the line under says protected video comes out black.
+ */
 @Composable
-private fun ButtonRow(title: String, text: String, button: String, enabled: Boolean, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FilledTonalButton(onClick = onClick, enabled = enabled) { Text(button) }
+fun TweakActions(ui: DeviceUi, actions: DeviceActions) {
+    val cachesOk = ui.tweaks?.cachesSupported != false
+    var askCaches by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeroAction(Copy.SCREENSHOT_TITLE.resolve(), TweakIcons.Screenshot, actions.screenshot, Modifier.weight(1f), enabled = ui.busy == null)
+            HeroAction(stringResource(R.string.tweaks_cache_short), Icons.Default.Delete, { askCaches = true }, Modifier.weight(1f), enabled = cachesOk && ui.busy == null)
+        }
+        val note = if (cachesOk) Copy.SCREENSHOT_TEXT.resolve() else Copy.SCREENSHOT_TEXT.resolve() + " " + Copy.CACHES_TOO_OLD.resolve()
+        Text(note, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    if (askCaches) AlertDialog(
+        onDismissRequest = { askCaches = false },
+        title = { Text(Copy.CACHES_TITLE.resolve()) },
+        text = { Text(Copy.CACHES_TEXT.resolve()) },
+        confirmButton = { Button(onClick = { askCaches = false; actions.clearCaches() }) { Text(Copy.CACHES_BUTTON.resolve()) } },
+        dismissButton = { TextButton(onClick = { askCaches = false }) { Text(stringResource(R.string.screen_cancel)) } },
+    )
+}
+
+private object TweakIcons {
+    // Four corner brackets, a screen being captured. Absolute commands only (see RemoteIcons).
+    val Screenshot = ImageVector.Builder("Screenshot", 24.dp, 24.dp, 24f, 24f)
+        .addPath(PathParser().parsePathString("M3 3H9V5H5V9H3Z M15 3H21V9H19V5H15Z M3 15H5V19H9V21H3Z M19 15H21V21H15V19H19Z").toNodes(), fill = SolidColor(Color.Black))
+        .build()
 }
 
 /** AdGuard is filled in; any other DoT hostname works too. */

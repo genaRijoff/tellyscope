@@ -131,6 +131,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.widthIn
 
 /** The TV page's destinations, one job each, in the bottom bar. */
 enum class TvTab(@StringRes val label: Int) { Overview(R.string.tabs_overview), Apps(R.string.tabs_apps), Files(R.string.tabs_files), Tweaks(R.string.tabs_tweaks) }
@@ -477,7 +478,13 @@ fun DeviceTabsScreen(
                         if (offline) item { EmptyState(awayIcon, awayTitle, if (offWifi) Copy.OFF_WIFI_LINE.resolve() else stringResource(R.string.tabs_tweaks_offline)) }
                         else if (checking) item { AppsLoading(Copy.CHECKING) }
                         else {
-                            if (homeLaunchers(ui.apps).isNotEmpty()) item { Panel(Copy.HOME_SCREEN.resolve()) { HomeScreenBlock(ui, actions, fire) } }
+                            // Home screen on top, folded to its current launcher (open when there's none, so the warning shows);
+                            // then Screenshot and Cache; then the switches.
+                            if (homeLaunchers(ui.apps).isNotEmpty()) item {
+                                val current = homeLaunchers(ui.apps).firstOrNull { it.home }
+                                FoldPanel(Copy.HOME_SCREEN.resolve(), summary = current?.label, startFolded = current != null) { HomeScreenBlock(ui, actions, fire) }
+                            }
+                            item { TweakActions(ui, actions) }
                             item { Panel(Copy.TWEAKS.resolve()) { TweaksBlock(ui, actions) } }
                         }
                     }
@@ -501,6 +508,29 @@ private fun Panel(title: String, body: @Composable () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
             body()
+        }
+    }
+}
+
+/** A [Panel] whose title folds it; folded, the title shows [summary] beside it. */
+@Composable
+private fun FoldPanel(title: String, summary: String?, startFolded: Boolean, body: @Composable () -> Unit) {
+    var folded by rememberSaveable { mutableStateOf(startFolded) }
+    val c = MaterialTheme.colorScheme
+    AppCard(Modifier.fillMaxWidth().animateContentSize()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth().clickable { folded = !folded }, verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                if (folded && summary != null) Text(
+                    summary, Modifier.padding(horizontal = 8.dp).widthIn(max = 180.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Icon(if (folded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp, contentDescription = null, tint = c.onSurfaceVariant)
+            }
+            if (!folded) {
+                Spacer(Modifier.height(4.dp))
+                body()
+            }
         }
     }
 }

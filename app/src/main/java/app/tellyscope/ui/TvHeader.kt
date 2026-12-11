@@ -324,7 +324,7 @@ private fun TvChips(state: UiState, actions: DeviceActions, onMore: () -> Unit) 
 
 /** One button under the TV's name: an icon over one word, in the status pill's type; a word that doesn't fit shrinks. */
 @Composable
-private fun HeroAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true, badge: @Composable () -> Unit = {}) {
+internal fun HeroAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true, badge: @Composable () -> Unit = {}) {
     val c = MaterialTheme.colorScheme
     val tint = if (enabled) c.primary else c.onSurface.copy(alpha = 0.38f)
     Surface(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp), color = c.surfaceContainerHigh, modifier = modifier) {

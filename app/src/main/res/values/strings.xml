@@ -491,6 +491,10 @@
     <string name="copy_screenshot_title">Screenshot</string>
     <string name="copy_screenshot_text">Saves what the TV shows to your phone. Protected video, like most streaming apps, shows as black.</string>
     <string name="copy_screenshot_button">Take screenshot</string>
+    <string name="tweaks_cache_short">Cache</string>
+    <string name="tweaks_dns_title_short">Ad blocking</string>
+    <string name="tweaks_dns_off_short">Through private DNS</string>
+    <string name="tweaks_animations_off_short">Menus respond faster</string>
     <string name="copy_screenshot_saved">Screenshot saved to your phone</string>
     <string name="copy_screenshot_failed">Couldn\'t take a screenshot. Check the TV is still connected.</string>
     <string name="copy_request_title">Another device wants to control this TV</string>

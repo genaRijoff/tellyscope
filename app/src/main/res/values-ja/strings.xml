@@ -384,6 +384,10 @@
     <string name="copy_screenshot_title">スクリーンショット</string>
     <string name="copy_screenshot_text">テレビに表示されている内容をスマートフォンに保存します。多くのストリーミング アプリなど、保護された動画は黒く表示されます。</string>
     <string name="copy_screenshot_button">スクリーンショットを撮る</string>
+    <string name="tweaks_cache_short">Cache</string>
+    <string name="tweaks_dns_title_short">Ad blocking</string>
+    <string name="tweaks_dns_off_short">Through private DNS</string>
+    <string name="tweaks_animations_off_short">Menus respond faster</string>
     <string name="copy_screenshot_saved">スクリーンショットをスマートフォンに保存しました</string>
     <string name="copy_screenshot_failed">スクリーンショットを撮れませんでした。テレビが接続されていることを確認してください。</string>
     <string name="copy_request_title">別のデバイスがこのテレビを操作しようとしています</string>
