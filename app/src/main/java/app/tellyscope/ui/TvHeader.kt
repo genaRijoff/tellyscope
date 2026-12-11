@@ -281,44 +281,54 @@ private fun LoggedOutBadge() {
 /** One chip per TV to switch, offline ones dimmed (logged-out ones badged instead), then "+ Device" as the last chip. */
 @Composable
 private fun TvChips(state: UiState, actions: DeviceActions) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (state.devices.size > 1) state.devices.forEach { d ->
-            FilterChip(
-                selected = d.id == state.selectedId,
-                onClick = { actions.select(d.id) },
-                label = { Text(name(d), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 104.dp)) },
-                leadingIcon = {
-                    Box {
-                        Icon(DeviceIcons.of(deviceKind(d)), contentDescription = deviceKind(d).word(), Modifier.size(18.dp))
-                        Box(Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp)) {
-                            // A logged-out TV keeps its badge, so the logout can still be found from another TV.
-                            if (d.loggedOutAt != null) LoggedOutBadge() else StateDot(d.state)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (state.devices.size > 1) FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            state.devices.forEach { d ->
+                FilterChip(
+                    selected = d.id == state.selectedId,
+                    onClick = { actions.select(d.id) },
+                    label = { Text(name(d), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 104.dp)) },
+                    leadingIcon = {
+                        Box {
+                            Icon(DeviceIcons.of(deviceKind(d)), contentDescription = deviceKind(d).word(), Modifier.size(18.dp))
+                            Box(Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp)) {
+                                // A logged-out TV keeps its badge, so the logout can still be found from another TV.
+                                if (d.loggedOutAt != null) LoggedOutBadge() else StateDot(d.state)
+                            }
                         }
-                    }
-                },
-                modifier = if (d.state == DeviceState.Online || d.loggedOutAt != null) Modifier else Modifier.alpha(0.6f),
-            )
+                    },
+                    modifier = if (d.state == DeviceState.Online || d.loggedOutAt != null) Modifier else Modifier.alpha(0.6f),
+                )
+            }
         }
-        // Adding a TV sits with the TVs, as the last chip.
-        AssistChip(onClick = actions.addDevice, label = { Text(stringResource(R.string.header_add_device_label)) }, leadingIcon = { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.header_add_device_icon), Modifier.size(18.dp)) })
-        // Straight into the selected TV's Shell, without going through Advanced.
-        AssistChip(
-            onClick = actions.shell,
-            enabled = state.selected?.state == DeviceState.Online,
-            label = { Text(stringResource(R.string.shell_open)) },
-            leadingIcon = { Icon(TerminalIcon, contentDescription = null, Modifier.size(18.dp)) },
-        )
-        // Advanced monitoring in one tap; it works offline too, on the last stats this phone saw.
-        AssistChip(
-            onClick = actions.advanced,
-            label = { Text(stringResource(R.string.header_monitor_label)) },
-            leadingIcon = { Icon(TileIcons.Monitor, contentDescription = null, Modifier.size(18.dp)) },
-        )
+        // + Device, Shell and Monitor always share one row in equal widths; a label that doesn't fit shrinks.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeaderChip(stringResource(R.string.header_add_device_label), Icons.Default.Add, stringResource(R.string.header_add_device_icon), actions.addDevice, Modifier.weight(1f))
+            // Straight into the selected TV's Shell, without going through Advanced.
+            HeaderChip(stringResource(R.string.shell_open), TerminalIcon, null, actions.shell, Modifier.weight(1f), enabled = state.selected?.state == DeviceState.Online)
+            // Advanced monitoring in one tap; it works offline too, on the last stats this phone saw.
+            HeaderChip(stringResource(R.string.header_monitor_label), TileIcons.Monitor, null, actions.advanced, Modifier.weight(1f))
+        }
     }
+}
+
+/** One of the header's action chips: a single-line label that shrinks rather than wraps or cuts. */
+@Composable
+private fun HeaderChip(label: String, icon: ImageVector, iconLabel: String?, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
+    AssistChip(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier,
+        label = {
+            val size = LocalTextStyle.current.fontSize
+            Text(label, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = size))
+        },
+        leadingIcon = { Icon(icon, contentDescription = iconLabel, Modifier.size(18.dp)) },
+    )
 }
 
 /**
