@@ -72,6 +72,8 @@ import app.tellyscope.ui.theme.SmallNumber
 data class DeviceActions(
     val select: (String) -> Unit = {},
     val addDevice: () -> Unit = {},
+    /** Opens the selected TV's Shell directly. */
+    val shell: () -> Unit = {},
     val settings: () -> Unit = {},
     val query: (String) -> Unit = {},
     val propose: (String, Action) -> Unit = { _, _ -> },

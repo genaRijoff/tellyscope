@@ -77,6 +77,9 @@ import app.tellyscope.data.Snapshot
 import app.tellyscope.data.UiText
 import app.tellyscope.data.deviceKind
 import app.tellyscope.data.resolve
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.unit.sp
 
 /*
  * The TV's header, shared by the tabs that lead with the TV: the big hero, which collapses as the
@@ -302,6 +305,13 @@ private fun TvChips(state: UiState, actions: DeviceActions) {
         }
         // Adding a TV sits with the TVs, as the last chip.
         AssistChip(onClick = actions.addDevice, label = { Text(stringResource(R.string.header_add_device_label)) }, leadingIcon = { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.header_add_device_icon), Modifier.size(18.dp)) })
+        // Straight into the selected TV's Shell, without going through Advanced.
+        AssistChip(
+            onClick = actions.shell,
+            enabled = state.selected?.state == DeviceState.Online,
+            label = { Text(stringResource(R.string.shell_open)) },
+            leadingIcon = { Icon(TerminalIcon, contentDescription = null, Modifier.size(18.dp)) },
+        )
     }
 }
 
@@ -329,7 +339,13 @@ internal fun PinnedSegments(labels: List<String>, selected: Int, color: Color, i
                         selected = selected == i,
                         onClick = { onSelect(i) },
                         shape = SegmentedButtonDefaults.itemShape(i, labels.size),
-                    ) { Text(label) }
+                        // No check: the fill marks the chosen one, and every label gets the full width.
+                        icon = {},
+                    ) {
+                        // One line in every button, so they all keep one height; long words shrink instead of wrapping.
+                        val size = LocalTextStyle.current.fontSize
+                        Text(label, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = size))
+                    }
                 }
             }
             below()

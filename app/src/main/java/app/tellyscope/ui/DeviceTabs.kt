@@ -870,7 +870,7 @@ private fun AndroidCard(state: UiState, snap: Snapshot?, offline: Boolean, onUpd
                 ?: device.android?.let { stringResource(R.string.tabs_android_version, it) } ?: "Android",
             (snap?.softwareMonth ?: device.lastKnown?.softwareMonth)?.let { stringResource(R.string.tabs_updated, Copy.month(it)) },
             stringResource(R.string.tabs_check_updates), !offline, onUpdates,
-
+            stacked = true,
         )
     }
 }
@@ -893,14 +893,18 @@ private fun StoreCard(store: AppInfo, offline: Boolean, locked: Boolean, actions
 }
 
 @Composable
-private fun StatusRow(icon: ImageVector, title: String, sub: String?, button: String, enabled: Boolean, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = sub?.let { { Text(it) } },
-        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        trailingContent = { FilledTonalButton(onClick = onClick, enabled = enabled) { Text(button) } },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+private fun StatusRow(icon: ImageVector, title: String, sub: String?, button: String, enabled: Boolean, stacked: Boolean = false, onClick: () -> Unit) {
+    // Stacked: the text keeps the full width and the button goes under it, lined up with the text.
+    Column {
+        ListItem(
+            headlineContent = { Text(title) },
+            supportingContent = sub?.let { { Text(it) } },
+            leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            trailingContent = if (stacked) null else ({ FilledTonalButton(onClick = onClick, enabled = enabled) { Text(button) } }),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+        if (stacked) FilledTonalButton(onClick = onClick, enabled = enabled, modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 12.dp)) { Text(button) }
+    }
 }
 
 

@@ -864,7 +864,7 @@
     <string name="data_history_animations_off">Анимация отключена</string>
     <string name="data_history_animations_scale">Анимация %1$s×</string>
     <string name="tabs_overview">Обзор</string>
-    <string name="tabs_apps">Приложения</string>
+    <string name="tabs_apps">Apps</string>
     <string name="tabs_files">Файлы</string>
     <string name="tabs_tweaks">Твики</string>
     <string name="tabs_remote">Пульт</string>

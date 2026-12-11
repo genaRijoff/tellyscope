@@ -106,6 +106,8 @@ fun AdvancedScreen(
     back: () -> Unit,
     terminal: ShellTerminal? = null,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    /** Opened for its Shell alone (the header's Shell chip): Shell is up at once, and closing it leaves. */
+    startShell: Boolean = false,
 ) {
     val device = state.selected ?: return
     val ui = state.device
@@ -115,7 +117,7 @@ fun AdvancedScreen(
     val rows = remember(ui.apps, snap?.procs, ui.network, androidSystem) { appRows(ui.apps, snap?.procs.orEmpty(), ui.network, androidSystem) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
-    var shellOpen by rememberSaveable { mutableStateOf(false) }
+    var shellOpen by rememberSaveable { mutableStateOf(startShell) }
     var shellFrom by remember { mutableStateOf(Offset.Zero) }
     // Offline: the last stats this phone saw, greyed and dated, rather than blanks.
     val staleSince = if (offline) state.clock() else null
@@ -165,7 +167,7 @@ fun AdvancedScreen(
             }
         }
         rows.firstOrNull { it.name == sheet }?.let { AppSheet(it, onClose = { sheet = null }) }
-        terminal?.let { t -> ShellOverlay(shellOpen, shellFrom, device, !offline, t, onClose = { shellOpen = false }) }
+        terminal?.let { t -> ShellOverlay(shellOpen, shellFrom, device, !offline, t, onClose = { shellOpen = false; if (startShell) back() }) }
     }
 }
 
