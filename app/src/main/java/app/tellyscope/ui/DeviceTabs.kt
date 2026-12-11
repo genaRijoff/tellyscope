@@ -834,11 +834,6 @@ private fun SuggestedCard(lists: Suggestions?, d: DebloatState, offline: Boolean
                     maxLines = if (folded) 1 else Int.MAX_VALUE,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!folded) when (lists) {
-                    null -> Unit
-                    is Suggestions.Unavailable -> TryAgainButton(stringResource(R.string.tabs_try_again), onRetry, enabled = !offline)
-                    else -> TextButton(onClick = onChanges) { Text(stringResource(R.string.tabs_see_changes)) }
-                }
                 Icon(
                     if (folded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp, contentDescription = null,
                     Modifier.padding(horizontal = 8.dp), tint = c.onSurfaceVariant,
@@ -870,6 +865,14 @@ private fun SuggestedCard(lists: Suggestions?, d: DebloatState, offline: Boolean
             if (!folded) note?.let { Text(it, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
             if (!folded && lists is Suggestions.Ready) {
                 Text(stringResource(R.string.tabs_lists_credit), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
+            // The text keeps the full width; the card's button goes under it.
+            if (!folded && lists != null) {
+                Spacer(Modifier.height(8.dp))
+                when (lists) {
+                    is Suggestions.Unavailable -> TryAgainButton(stringResource(R.string.tabs_try_again), onRetry, enabled = !offline)
+                    else -> FilledTonalButton(onClick = onChanges) { Text(stringResource(R.string.tabs_see_changes)) }
+                }
             }
         }
     }
