@@ -356,12 +356,18 @@ class ScreenshotTest {
     @Test fun md3_offline() = md3("62_md3_offline", false) { md3State().let { it.copy(selectedId = it.devices[2].id, device = DeviceUi(history = it.device.history)) } }
     @Test fun md3_offline_dark() = md3("62_md3_offline", true) { md3State().let { it.copy(selectedId = it.devices[2].id, device = DeviceUi(history = it.device.history)) } }
 
+    /** Tweaks' Home screen card starts folded to its title and the current launcher. */
+    private fun unfoldHome() {
+        compose.onNodeWithTag("panelFold").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+    }
+
     /**
      * Scrolled past the hero: it has collapsed into the bar, with the ⋮ menu still in place. On a
      * phone-height screen, so each tab has more than a screenful to scroll.
      */
     private fun collapsed(name: String, dark: Boolean, badge: String, tab: TvTab = TvTab.Overview, state: () -> UiState = ::md3State) {
-        val scroll = { compose.onNode(hasScrollAction()).performScrollToIndex(1); Unit }
+        val scroll = { if (tab == TvTab.Tweaks) unfoldHome(); compose.onNode(hasScrollAction()).performScrollToIndex(1); Unit }
         shot(name, dark, before = scroll) { DeviceTabsScreen(state(), DeviceActions(), startTab = tab) }
         compose.onAllNodesWithText(badge).onFirst().assertExists()
         compose.onNodeWithContentDescription("More options").assertExists()
@@ -1212,7 +1218,7 @@ class ScreenshotTest {
     }
 
     @Test fun device_tweaksDns() = shot("16_device_tweaks_dns", screen = true, before = {
-        compose.onNodeWithText(Copy.DNS_TITLE.text()).performClick()
+        compose.onNodeWithText("Ad blocking").performClick()
         Unit
     }) {
         Surface { Column(Modifier.padding(16.dp)) { TweaksBlock(DeviceUi(tweaks = TvTweaks(null, null)), DeviceActions()) } }
@@ -1907,7 +1913,7 @@ class ScreenshotTest {
     // The Tweaks tab opens on the Home screen card: Google TV's own launcher is Home, nothing added yet.
     @Test fun readme_tweaks() {
         val tweaks = TvTweaks(dnsHost = TvSettings.ADGUARD, animationScale = null)
-        shot("29_readme_tweaks") { DeviceTabsScreen(deviceState { copy(tweaks = tweaks, apps = listOf(stockHome, playStore) + apps) }, DeviceActions(), startTab = TvTab.Tweaks) }
+        shot("29_readme_tweaks", before = ::unfoldHome) { DeviceTabsScreen(deviceState { copy(tweaks = tweaks, apps = listOf(stockHome, playStore) + apps) }, DeviceActions(), startTab = TvTab.Tweaks) }
         compose.onNodeWithText(Copy.CHANGE_HOME_TEXT.text()).assertExists()
     }
 
@@ -1992,7 +1998,7 @@ class ScreenshotTest {
     }
 
     private fun homeCard(dark: Boolean) {
-        shot("78_tweaks_home_card", dark) { DeviceTabsScreen(homeState(home = true), DeviceActions(), startTab = TvTab.Tweaks) }
+        shot("78_tweaks_home_card", dark, before = ::unfoldHome) { DeviceTabsScreen(homeState(home = true), DeviceActions(), startTab = TvTab.Tweaks) }
         compose.onNodeWithText(Copy.builtIn(off = true).text()).assertExists()
     }
     @Test fun tweaks_homeCard() = homeCard(false)

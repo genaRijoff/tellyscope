@@ -1645,4 +1645,16 @@
     <string name="mirror_end_too_old">Odesílání skončilo: tato televize potřebuje Android 10 nebo novější</string>
     <string name="transfers_cast">Odeslat</string>
     <string name="transfers_stop_casting">Zastavit odesílání</string>
+    <string name="copy_remote_sleep">Uspat</string>
+    <string name="copy_remote_power_off">Vypnout televizi</string>
+    <string name="copy_power_off_title">Vypnout televizi?</string>
+    <string name="copy_power_off_text">Televize se úplně vypne. Přes síť ji znovu zapnout nepůjde: použijte její vlastní ovladač nebo tlačítko napájení.</string>
+    <string name="copy_power_refused">Televize to odmítla. Použijte raději její vlastní ovladač nebo tlačítko napájení.</string>
+    <string name="hero_add">Přidat</string>
+    <string name="hero_info">Info</string>
+    <string name="hero_more">Další</string>
+    <string name="tweaks_cache_short">Mezipaměť</string>
+    <string name="tweaks_dns_title_short">Blokování reklam</string>
+    <string name="tweaks_dns_off_short">Přes soukromé DNS</string>
+    <string name="tweaks_animations_off_short">Nabídky reagují rychleji</string>
 </resources>
