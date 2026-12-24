@@ -367,7 +367,13 @@ class ScreenshotTest {
      * phone-height screen, so each tab has more than a screenful to scroll.
      */
     private fun collapsed(name: String, dark: Boolean, badge: String, tab: TvTab = TvTab.Overview, state: () -> UiState = ::md3State) {
-        val scroll = { if (tab == TvTab.Tweaks) unfoldHome(); compose.onNode(hasScrollAction()).performScrollToIndex(1); Unit }
+        val scroll = {
+            compose.onNode(hasScrollAction()).performScrollToIndex(1)
+            // Tweaks is only just taller than the screen: its end space is measured once the end shows, and folds the hero the rest of the way.
+            compose.mainClock.advanceTimeBy(500)
+            compose.onNode(hasScrollAction()).performScrollToIndex(1)
+            Unit
+        }
         shot(name, dark, before = scroll) { DeviceTabsScreen(state(), DeviceActions(), startTab = tab) }
         compose.onAllNodesWithText(badge).onFirst().assertExists()
         compose.onNodeWithContentDescription("More options").assertExists()
