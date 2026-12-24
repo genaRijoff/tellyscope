@@ -198,6 +198,8 @@ fun DeviceTabsScreen(
     val awayTitle = (if (offWifi) Copy.PHONE_OFF_WIFI else Copy.TV_OFFLINE).resolve()
     // Pair's dialog; it closes once the TV no longer asks for the code, so a later ask doesn't reopen it unbidden.
     var pairing by rememberSaveable { mutableStateOf(false) }
+    // Tweaks' Home screen card: null until folded or unfolded, by a tap or by a launcher's row on Apps leading to it.
+    var homeFolded by rememberSaveable(device.id) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(device.state) { if (device.state != DeviceState.NeedsPairing) pairing = false }
     val list = rememberLazyListState()
     val closeSearch = { searching = false; actions.query("") }
@@ -414,7 +416,7 @@ fun DeviceTabsScreen(
                     }
                     TvTab.Apps -> {
                         fun rows(apps: List<AppInfo>) = items(apps, key = { it.packageName }) { app ->
-                            AppRow(app, procs, ui.pending, ui.busy == app.packageName, actions, locked = ui.busy != null, toHomeScreen = { if (searching) closeSearch(); tab = TvTab.Tweaks }, offline = offline, onScreen = ui.snapshot?.onScreen, openRow = openRow)
+                            AppRow(app, procs, ui.pending, ui.busy == app.packageName, actions, locked = ui.busy != null, toHomeScreen = { if (searching) closeSearch(); homeFolded = false; tab = TvTab.Tweaks }, offline = offline, onScreen = ui.snapshot?.onScreen, openRow = openRow)
                         }
                         // Until the first read lands, an empty list means "not yet", not "none".
                         val loading = ui.appsLoading && !offline
@@ -490,7 +492,10 @@ fun DeviceTabsScreen(
                             // then Screenshot and Cache; then the switches.
                             if (homeLaunchers(ui.apps).isNotEmpty()) item {
                                 val current = homeLaunchers(ui.apps).firstOrNull { it.home }
-                                FoldPanel(Copy.HOME_SCREEN.resolve(), summary = current?.label, startFolded = current != null) { HomeScreenBlock(ui, actions, fire) }
+                                // Its confirm dialog lives in the card, so a switch waiting for an answer keeps it open.
+                                val asking = homeLaunchers(ui.apps).any { it.packageName == ui.pending?.first }
+                                val folded = (homeFolded ?: (current != null)) && !asking
+                                FoldPanel(Copy.HOME_SCREEN.resolve(), summary = current?.label, folded, onFold = { homeFolded = !folded }) { HomeScreenBlock(ui, actions, fire) }
                             }
                             item { TweakActions(ui, actions) }
                             item { Panel(Copy.TWEAKS.resolve()) { TweaksBlock(ui, actions) } }
@@ -523,12 +528,11 @@ private fun Panel(title: String, body: @Composable () -> Unit) {
 
 /** A [Panel] whose title folds it; folded, the title shows [summary] beside it. */
 @Composable
-private fun FoldPanel(title: String, summary: String?, startFolded: Boolean, body: @Composable () -> Unit) {
-    var folded by rememberSaveable { mutableStateOf(startFolded) }
+private fun FoldPanel(title: String, summary: String?, folded: Boolean, onFold: () -> Unit, body: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
     AppCard(Modifier.fillMaxWidth().animateContentSize()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(Modifier.fillMaxWidth().clickable { folded = !folded }, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable(onClick = onFold).testTag("panelFold"), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 if (folded && summary != null) Text(
                     summary, Modifier.padding(horizontal = 8.dp).widthIn(max = 180.dp),
